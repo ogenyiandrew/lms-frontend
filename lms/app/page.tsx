@@ -1,109 +1,109 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-interface Course {
-  id: number;
-  title: string;
-  description: string;
-  videos: string[];
-}
+import { useEffect } from 'react';
+import { useAuth } from '@/providers';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function Home() {
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
-    fetchCourses();
-  }, []);
+    if (!isLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [isLoading, user, router]);
 
-  const fetchCourses = () => {
-    fetch('http://localhost:3000/courses')
-      .then(res => res.json())
-      .then(data => setCourses(data));
-  };
-
-  const handleUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedCourse || !file) return;
-
-    const formData = new FormData();
-    formData.append('video', file);
-
-    await fetch(`http://localhost:3000/courses/${selectedCourse}/upload-video`, {
-      method: 'POST',
-      body: formData,
-    });
-
-    fetchCourses(); // Refresh courses
-    setFile(null);
-    setSelectedCourse(null);
-  };
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
-      <h1 className="text-3xl font-bold text-center mb-8">LMS Courses</h1>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      {/* Navigation */}
+      <nav className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <h1 className="text-2xl font-bold">CHRIST-HUB SCHOOL</h1>
+          <div className="flex items-center gap-4">
+            <Link href="/courses" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
+              Browse Courses
+            </Link>
+            <Link href="/login" className="px-4 py-2 text-blue-600 border border-blue-600 rounded hover:bg-blue-50 dark:hover:bg-gray-700">
+              Login
+            </Link>
+            <Link href="/register" className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+              Register
+            </Link>
+          </div>
+        </div>
+      </nav>
 
-      {/* Student View: Courses */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-        {courses.map((course) => (
-          <div key={course.id} className="bg-white dark:bg-zinc-800 p-4 rounded shadow">
-            <h2 className="text-xl font-semibold">{course.title}</h2>
-            <p className="text-gray-600 dark:text-gray-400">{course.description}</p>
-            <div className="mt-2">
-              <h3 className="font-medium">Videos:</h3>
-              <ul>
-                {course.videos.map((video, idx) => (
-                  <li key={idx}>
-                    <a href={`http://localhost:3000/uploads/${video}`} target="_blank" rel="noopener noreferrer" className="text-blue-500">
-                      {video}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Hero Section */}
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+        <h2 className="text-5xl font-bold mb-6 dark:text-white">
+          Welcome to Secondary School LMS
+        </h2>
+        <p className="text-xl text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
+          A comprehensive learning management system designed for Junior and Senior Secondary Schools,
+          enabling seamless course delivery, video content management, and student engagement.
+        </p>
 
-      {/* Teacher View: Upload Video */}
-      <div className="bg-white dark:bg-zinc-800 p-6 rounded shadow max-w-md mx-auto">
-        <h2 className="text-xl font-semibold mb-4">Upload Video (Teacher)</h2>
-        <form onSubmit={handleUpload}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">Select Course</label>
-            <select
-              value={selectedCourse || ''}
-              onChange={(e) => setSelectedCourse(parseInt(e.target.value))}
-              className="w-full p-2 border rounded dark:bg-zinc-700"
-              required
-            >
-              <option value="">Choose a course</option>
-              {courses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.title}
-                </option>
-              ))}
-            </select>
+        <div className="flex gap-4 justify-center mb-16">
+          <Link href="/courses" className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+            Explore Courses
+          </Link>
+          <Link href="/register" className="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+            Get Started
+          </Link>
+        </div>
+
+        {/* Features */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
+          <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+            <div className="text-3xl mb-4">📚</div>
+            <h3 className="text-xl font-font mb-2">27+ Courses</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Comprehensive courses for both Junior and Senior Secondary School levels
+            </p>
           </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">Video File</label>
-            <input
-              type="file"
-              accept="video/*"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full p-2 border rounded dark:bg-zinc-700"
-              required
-            />
+
+          <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+            <div className="text-3xl mb-4">🎥</div>
+            <h3 className="text-xl font-bold mb-2">Video Content</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Teachers can upload and share educational videos for each course
+            </p>
           </div>
-          <button
-            type="submit"
-            className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
-          >
-            Upload Video
-          </button>
-        </form>
+
+          <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+            <div className="text-3xl mb-4">👥</div>
+            <h3 className="text-xl font-bold mb-2">Student & Teacher Roles</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Separate dashboards and features for students, teachers, and administrators
+            </p>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="mt-20 grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="bg-blue-100 dark:bg-blue-900/20 p-6 rounded-lg">
+            <div className="text-3xl font-bold text-blue-600">27</div>
+            <p className="text-gray-600 dark:text-gray-400">Total Courses</p>
+          </div>
+          <div className="bg-green-100 dark:bg-green-900/20 p-6 rounded-lg">
+            <div className="text-3xl font-bold text-green-600">11</div>
+            <p className="text-gray-600 dark:text-gray-400">JSS Courses</p>
+          </div>
+          <div className="bg-purple-100 dark:bg-purple-900/20 p-6 rounded-lg">
+            <div className="text-3xl font-bold text-purple-600">16</div>
+            <p className="text-gray-600 dark:text-gray-400">SSS Courses</p>
+          </div>
+          <div className="bg-orange-100 dark:bg-orange-900/20 p-6 rounded-lg">
+            <div className="text-3xl font-bold text-orange-600">2</div>
+            <p className="text-gray-600 dark:text-gray-400">User Roles</p>
+          </div>
+        </div>
       </div>
     </div>
   );
